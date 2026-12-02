@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <h1></h1>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IT Exam Academy</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+    <h1>💻 IT Exam Academy</h1>
+    <p>Твоя подготовка к экзамену по программированию</p>
+</header>
+
+<nav>
+    <button onclick="showSection('home')">Главная</button>
+    <button onclick="showSection('html')">HTML</button>
+    <button onclick="showSection('css')">CSS</button>
+    <button onclick="showSection('js')">JavaScript</button>
+    <button onclick="showSection('exam')">Экзамен</button>
+    <button onclick="showSection('practice')">Практика</button>
+</nav>
+
+<main>
+
+<section id="home" class="section active">
+    <h2>Добро пожаловать!</h2>
+    <p>Проверь свои знания и подготовься к экзамену.</p>
+
+    <div class="cards">
+        <div class="card">
+            <h3>HTML</h3>
+            <p>Структура сайта</p>
+        </div>
+        <div class="card">
+            <h3>CSS</h3>
+            <p>Дизайн сайта</p>
+        </div>
+        <div class="card">
+            <h3>JavaScript</h3>
+            <p>Логика сайта</p>
+        </div>
+    </div>
+
+    <button onclick="showSection('exam')">Начать экзамен</button>
+</section>
+
+<section id="html" class="section">
+    <h2>📘 HTML</h2>
+    <p>HTML — язык разметки веб-страниц.</p>
+    <div id="htmlQuestions"></div>
+</section>
+
+<section id="css" class="section">
+    <h2>🎨 CSS</h2>
+    <p>CSS отвечает за внешний вид сайта.</p>
+    <div id="cssQuestions"></div>
+</section>
+
+<section id="js" class="section">
+    <h2>⚡ JavaScript</h2>
+    <p>JavaScript добавляет интерактивность.</p>
+    <div id="jsQuestions"></div>
+</section>
+
+<section id="exam" class="section">
+    <h2>📝 Экзамен</h2>
+    <p>Ответь на вопросы и проверь свои знания.</p>
+
+    <div id="examBox"></div>
+    <button onclick="startExam()">Начать экзамен</button>
+</section>
+
+<section id="practice" class="section">
+    <h2>💻 Практика программирования</h2>
+    <p>Напиши HTML-код:</p>
+
+    <textarea id="code" placeholder="Напиши свой HTML-код..."></textarea>
+
+    <button onclick="runCode()">Запустить код</button>
+
+    <h3>Результат:</h3>
+    <iframe id="result"></iframe>
+</section>
+
+</main>
+
+<footer>
+    <p>IT Exam Academy © 2026</p>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
