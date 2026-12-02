@@ -1,149 +1,266 @@
 
-function showSection(id) {
-    document.querySelectorAll(".section").forEach(section => {
-        section.classList.remove("active");
-    });
+// 1. Создаём карту мира
+const map = L.map("map").setView([20, 0], 2);
 
-    document.getElementById(id).classList.add("active");
-}
+// 2. Подключаем цветную карту Esri
+L.tileLayer(
+    "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
+    {
+        maxZoom: 19,
+        attribution: "Tiles © Esri"
+    }
+).addTo(map);
 
-const questions = {
-    html: [
-        {
-            q: "Что такое HTML?",
-            a: ["Язык разметки", "Язык дизайна", "База данных"],
-            correct: 0
-        },
-        {
-            q: "Какой тег создаёт заголовок?",
-            a: ["<p>", "<h1>", "<img>"],
-            correct: 1
-        }
-    ],
+// 3. Добавляем масштаб карты
+L.control.scale({
+    metric: true,
+    imperial: false
+}).addTo(map);
 
-    css: [
-        {
-            q: "За что отвечает CSS?",
-            a: ["Дизайн сайта", "База данных", "Сервер"],
-            correct: 0
-        },
-        {
-            q: "Как изменить цвет текста?",
-            a: ["background", "font", "color"],
-            correct: 2
-        }
-    ],
-
-    js: [
-        {
-            q: "Что такое JavaScript?",
-            a: ["Язык программирования", "Браузер", "Операционная система"],
-            correct: 0
-        },
-        {
-            q: "Как объявить переменную?",
-            a: ["var", "color", "style"],
-            correct: 0
-        }
-    ]
-};
-
-function loadQuestions(type) {
-    const container = document.getElementById(type + "Questions");
-
-    container.innerHTML = "";
-
-    questions[type].forEach((item, index) => {
-        const div = document.createElement("div");
-        div.className = "question";
-
-        div.innerHTML = `<h3>${index + 1}. ${item.q}</h3>`;
-
-        item.a.forEach((answer, i) => {
-            const button = document.createElement("button");
-            button.textContent = answer;
-
-            button.onclick = () => {
-                const result = document.createElement("p");
-
-                if (i === item.correct) {
-                    result.textContent = "Правильно! Отличная работа!";
-                    result.className = "correct";
-                } else {
-                    result.textContent = "Неправильно. Попробуй ещё раз!";
-                    result.className = "wrong";
-                }
-
-                div.appendChild(result);
-                div.querySelectorAll("button").forEach(b => b.disabled = true);
-            };
-
-            div.appendChild(button);
-        });
-
-        container.appendChild(div);
-    });
-}
-
-loadQuestions("html");
-loadQuestions("css");
-loadQuestions("js");
-
-const allQuestions = [
-    ...questions.html,
-    ...questions.css,
-    ...questions.js
+// 4. Популярные страны и города
+const places = [
+    {
+        name: "Таджикистан",
+        city: "Душанбе",
+        lat: 38.5598,
+        lon: 68.7870,
+        info: "Страна в Центральной Азии."
+    },
+    {
+        name: "Франция",
+        city: "Париж",
+        lat: 48.8566,
+        lon: 2.3522,
+        info: "Страна в Западной Европе."
+    },
+    {
+        name: "Япония",
+        city: "Токио",
+        lat: 35.6762,
+        lon: 139.6503,
+        info: "Островное государство в Восточной Азии."
+    },
+    {
+        name: "США",
+        city: "Вашингтон",
+        lat: 38.9072,
+        lon: -77.0369,
+        info: "Страна в Северной Америке."
+    },
+    {
+        name: "Великобритания",
+        city: "Лондон",
+        lat: 51.5072,
+        lon: -0.1276,
+        info: "Островное государство в Европе."
+    },
+    {
+        name: "Германия",
+        city: "Берлин",
+        lat: 52.5200,
+        lon: 13.4050,
+        info: "Страна в Центральной Европе."
+    },
+    {
+        name: "Италия",
+        city: "Рим",
+        lat: 41.9028,
+        lon: 12.4964,
+        info: "Страна в Южной Европе."
+    },
+    {
+        name: "Китай",
+        city: "Пекин",
+        lat: 39.9042,
+        lon: 116.4074,
+        info: "Страна в Восточной Азии."
+    },
+    {
+        name: "Турция",
+        city: "Анкара",
+        lat: 39.9334,
+        lon: 32.8597,
+        info: "Страна между Европой и Азией."
+    },
+    {
+        name: "Россия",
+        city: "Москва",
+        lat: 55.7558,
+        lon: 37.6173,
+        info: "Крупнейшая по площади страна мира."
+    }
 ];
 
-function startExam() {
-    const shuffled = [...allQuestions].sort(() => Math.random() - 0.5);
-    const selected = shuffled.slice(0, 5);
+// 5. Переменные маркеров
+let searchMarker = null;
+let userMarker = null;
+let lastSearchTime = 0;
 
-    let score = 0;
-    let current = 0;
+// 6. Показываем информацию о месте
+function showInfo(title, description) {
+    const panel = document.getElementById("countryInfo");
 
-    const box = document.getElementById("examBox");
+    panel.innerHTML = "";
 
-    function showQuestion() {
-        if (current >= selected.length) {
-            box.innerHTML = `
-                <h2>Экзамен завершён!</h2>
-                <h3>Твой результат: ${score} из ${selected.length}</h3>
-                <p>${score >= 4 ? "Отлично! 🎉" : "Продолжай тренироваться!"}</p>
-            `;
+    const heading = document.createElement("h2");
+    heading.textContent = "🌍 " + title;
+
+    const paragraph = document.createElement("p");
+    paragraph.textContent = description;
+
+    panel.append(heading, paragraph);
+}
+
+// 7. Добавляем страны на карту
+places.forEach(place => {
+    const marker = L.marker([
+        place.lat,
+        place.lon
+    ]).addTo(map);
+
+    marker.bindPopup(place.name);
+
+    marker.on("click", function() {
+        showInfo(
+            place.name,
+            "Столица: " + place.city + ". " + place.info
+        );
+    });
+});
+
+// 8. Ищем города и страны
+async function searchCountry() {
+    const input = document
+        .getElementById("searchInput")
+        .value.trim();
+
+    if (!input) {
+        alert("Введи название города или страны.");
+        return;
+    }
+
+    // Проверяем популярные места
+    const place = places.find(item =>
+        item.name.toLowerCase() === input.toLowerCase() ||
+        item.city.toLowerCase() === input.toLowerCase()
+    );
+
+    if (place) {
+        map.setView([place.lat, place.lon], 6);
+
+        showInfo(
+            place.name,
+            "Столица: " + place.city + ". " + place.info
+        );
+
+        return;
+    }
+
+    // Не отправляем слишком частые запросы
+    const now = Date.now();
+
+    if (now - lastSearchTime < 1100) {
+        alert("Подожди немного перед следующим поиском.");
+        return;
+    }
+
+    lastSearchTime = now;
+
+    try {
+        const url =
+            "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&accept-language=ru&q=" +
+            encodeURIComponent(input);
+
+        const response = await fetch(url);
+
+        if (!response.ok) {
+            throw new Error("Ошибка поиска");
+        }
+
+        const results = await response.json();
+
+        if (results.length === 0) {
+            alert("Место не найдено. Попробуй другое название.");
             return;
         }
 
-        const item = selected[current];
+        const result = results[0];
 
-        box.innerHTML = `
-            <h3>Вопрос ${current + 1} из ${selected.length}</h3>
-            <div class="question">
-                <p>${item.q}</p>
-                ${item.a.map((answer, i) =>
-                    `<button onclick="answerExam(${i})">${answer}</button>`
-                ).join("")}
-            </div>
-        `;
-    }
+        const lat = Number(result.lat);
+        const lon = Number(result.lon);
 
-    window.answerExam = function(index) {
-        if (index === selected[current].correct) {
-            score++;
+        if (!Number.isFinite(lat) || !Number.isFinite(lon)) {
+            throw new Error("Неверные координаты");
         }
 
-        current++;
-        showQuestion();
-    };
+        if (searchMarker) {
+            map.removeLayer(searchMarker);
+        }
 
-    showQuestion();
+        // Ставим новый маркер
+        searchMarker = L.marker([lat, lon]).addTo(map);
+
+        searchMarker
+            .bindPopup(result.name || input)
+            .openPopup();
+
+        // Приближаем найденное место
+        map.setView([lat, lon], 12);
+
+        showInfo(
+            result.name || input,
+            result.display_name || "Место найдено на карте."
+        );
+
+    } catch (error) {
+        alert("Не удалось найти место. Проверь интернет.");
+        console.error(error);
+    }
 }
 
-function runCode() {
-    const code = document.getElementById("code").value;
+// 9. Показываем местоположение пользователя
+function findMyLocation() {
+    if (!navigator.geolocation) {
+        alert("Браузер не поддерживает определение местоположения.");
+        return;
+    }
 
-    const frame = document.getElementById("result");
+    navigator.geolocation.getCurrentPosition(
+        function(position) {
+            const lat = position.coords.latitude;
+            const lon = position.coords.longitude;
 
-    frame.srcdoc = code;
+            map.setView([lat, lon], 13);
+
+            if (userMarker) {
+                map.removeLayer(userMarker);
+            }
+
+            userMarker = L.marker([lat, lon]).addTo(map);
+
+            userMarker
+                .bindPopup("📍 Ваше местоположение")
+                .openPopup();
+
+            showInfo(
+                "Ваше местоположение",
+                "Широта: " + lat.toFixed(4) +
+                ", долгота: " + lon.toFixed(4)
+            );
+        },
+
+        function() {
+            alert("Не удалось определить местоположение. Проверь разрешение браузера.");
+        }
+    );
 }
+
+// 10. Поиск нажатием Enter
+document
+    .getElementById("searchInput")
+    .addEventListener("keydown", function(event) {
+        if (event.key === "Enter") {
+            searchCountry();
+        }
+    });
 

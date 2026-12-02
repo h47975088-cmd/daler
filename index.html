@@ -1,106 +1,138 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-</head>
-<body>
-    <h1></h1>
-</body>
-</html>
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>IT Exam Academy</title>
+    <title>MAP WORLD — Карта мира</title>
+
     <link rel="stylesheet" href="style.css">
+
+    <link rel="stylesheet"
+          href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 </head>
 <body>
 
-<header>
-    <h1>💻 IT Exam Academy</h1>
-    <p>Твоя подготовка к экзамену по программированию</p>
-</header>
+    <header class="header">
+        <div class="logo">🌍 MAP <span>WORLD</span></div>
 
-<nav>
-    <button onclick="showSection('home')">Главная</button>
-    <button onclick="showSection('html')">HTML</button>
-    <button onclick="showSection('css')">CSS</button>
-    <button onclick="showSection('js')">JavaScript</button>
-    <button onclick="showSection('exam')">Экзамен</button>
-    <button onclick="showSection('practice')">Практика</button>
-</nav>
+        <nav>
+            <a href="#">Главная</a>
+            <a href="#map-section">Карта</a>
+            <a href="#about">О проекте</a>
+        </nav>
+    </header>
 
-<main>
+    <main>
+        <section class="welcome">
+            <p class="subtitle">ИССЛЕДУЙ НАШУ ПЛАНЕТУ</p>
+            <h1>Весь мир <span>перед тобой</span></h1>
+            <p>Находи страны, изучай столицы и открывай новые места.</p>
+        </section>
 
-<section id="home" class="section active">
-    <h2>Добро пожаловать!</h2>
-    <p>Проверь свои знания и подготовься к экзамену.</p>
+        <section class="map-section" id="map-section">
 
-    <div class="cards">
-        <div class="card">
-            <h3>HTML</h3>
-            <p>Структура сайта</p>
-        </div>
-        <div class="card">
-            <h3>CSS</h3>
-            <p>Дизайн сайта</p>
-        </div>
-        <div class="card">
-            <h3>JavaScript</h3>
-            <p>Логика сайта</p>
-        </div>
-    </div>
+          
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MAP WORLD — Карта мира</title>
 
-    <button onclick="showSection('exam')">Начать экзамен</button>
-</section>
+    <link rel="stylesheet" href="style.css">
 
-<section id="html" class="section">
-    <h2>📘 HTML</h2>
-    <p>HTML — язык разметки веб-страниц.</p>
-    <div id="htmlQuestions"></div>
-</section>
+    <link rel="stylesheet"
+          href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+</head>
+<body>
 
-<section id="css" class="section">
-    <h2>🎨 CSS</h2>
-    <p>CSS отвечает за внешний вид сайта.</p>
-    <div id="cssQuestions"></div>
-</section>
+    <header class="header">
+        <div class="logo">🌍 MAP <span>WORLD</span></div>
 
-<section id="js" class="section">
-    <h2>⚡ JavaScript</h2>
-    <p>JavaScript добавляет интерактивность.</p>
-    <div id="jsQuestions"></div>
-</section>
+        <nav>
+            <a href="#">Главная</a>
+            <a href="#map-section">Карта</a>
+            <a href="#about">О проекте</a>
+        </nav>
+    </header>
 
-<section id="exam" class="section">
-    <h2>📝 Экзамен</h2>
-    <p>Ответь на вопросы и проверь свои знания.</p>
+    <main>
+        <section class="welcome">
+            <p class="subtitle">ИССЛЕДУЙ НАШУ ПЛАНЕТУ</p>
+            <h1>Весь мир <span>перед тобой</span></h1>
+            <p>Находи страны, изучай столицы и открывай новые места.</p>
+        </section>
 
-    <div id="examBox"></div>
-    <button onclick="startExam()">Начать экзамен</button>
-</section>
+        <section class="map-section" id="map-section">
 
-<section id="practice" class="section">
-    <h2>💻 Практика программирования</h2>
-    <p>Напиши HTML-код:</p>
+            <div class="map-tools">
+                <input
+                    type="text"
+                    id="searchInput"
+                    placeholder="Найти страну или город..."
+                >
 
-    <textarea id="code" placeholder="Напиши свой HTML-код..."></textarea>
+                <button onclick="searchCountry()">Найти</button>
+            </div>
 
-    <button onclick="runCode()">Запустить код</button>
+            <div class="map-container">
+                <div id="map"></div>
+            </div>
 
-    <h3>Результат:</h3>
-    <iframe id="result"></iframe>
-</section>
+            <div class="country-info" id="countryInfo">
+                <h2>🌎 Информация о стране</h2>
+                <p>Нажми на маркер на карте, чтобы узнать о месте.</p>
+            </div>
 
-</main>
+        </section>
 
-<footer>
-    <p>IT Exam Academy © 2026</p>
-</footer>
+        <section class="about" id="about">
+            <h2>О проекте MAP WORLD</h2>
+            <p>
+                MAP WORLD — интерактивный сайт для изучения
+                стран, городов и географии нашей планеты.
+            </p>
+        </section>
+    </main>
 
-<script src="script.js"></script>
+    <footer>
+        © 2026 MAP WORLD | Учебный проект
+    </footer>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="script.js"></script>
+
+</body>
+</html>
+
+
+            <div class="map-container">
+                <div id="map"></div>
+            </div>
+
+            <div class="country-info" id="countryInfo">
+                <h2>🌎 Информация о стране</h2>
+                <p>Нажми на маркер на карте, чтобы узнать о месте.</p>
+            </div>
+
+        </section>
+
+        <section class="about" id="about">
+            <h2>О проекте MAP WORLD</h2>
+            <p>
+                MAP WORLD — интерактивный сайт для изучения
+                стран, городов и географии нашей планеты.
+            </p>
+        </section>
+    </main>
+
+    <footer>
+        © 2026 MAP WORLD | Учебный проект
+    </footer>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="script.js"></script>
+
 </body>
 </html>
